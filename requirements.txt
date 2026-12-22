@@ -1,0 +1,38 @@
+# --- Big Data & Lakehouse ---
+pyspark==3.5.1
+duckdb==1.1.3
+pyarrow==17.0.0
+minio==7.2.9
+boto3==1.35.0
+sec-edgar-downloader==5.1.0
+pandas>=2.2.0,<3
+
+# --- Multimodal Document AI & OCR ---
+pypdf==4.3.1
+pdfplumber==0.11.4
+pillow==10.4.0
+reportlab==4.2.5
+
+# --- NLP, Embeddings & Reranking ---
+sentence-transformers==3.1.0
+gliner==0.2.7
+spacy==3.7.6
+
+# --- Vector & Graph Databases ---
+qdrant-client==1.11.1
+neo4j==5.24.0
+
+# --- Local LLM & Orchestration ---
+ollama==0.3.3
+pydantic==2.9.2
+
+# --- Backend API & Caching ---
+fastapi==0.115.0
+uvicorn==0.30.6
+redis==5.0.8
+requests==2.32.3
+python-dotenv==1.0.1
+
+# --- Testing, Documentation & Quality ---
+pytest==8.3.2
+python-docx>=1.1.0

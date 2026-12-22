@@ -1,0 +1,17 @@
+# Python virtual environment (recreated with: pip install -r requirements.txt)
+.venv/
+__pycache__/
+*.pyc
+
+# Data: downloaded reports and generated files (rebuilt by the pipeline, ~30 MB)
+data/raw/
+data/processed/
+
+# Secrets and local settings
+.env
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+[
+  {"question": "Who manufactures AMD's chips?", "company": "AMD", "evidence": ["Taiwan Semiconductor", "TSMC"], "answer": "TSMC"},
+  {"question": "Which foundries produce NVIDIA's semiconductor wafers?", "company": "NVIDIA", "evidence": ["TSMC"], "answer": "TSMC and Samsung"},
+  {"question": "Which companies supply memory to NVIDIA?", "company": "NVIDIA", "evidence": ["SK Hynix"], "answer": "SK Hynix, Micron and Samsung"},
+  {"question": "What was NVIDIA's total revenue for fiscal year 2026?", "company": "NVIDIA", "evidence": ["215,938", "$215.9 billion"], "answer": "$215.9 billion"},
+  {"question": "What was AMD's net revenue in 2025?", "company": "AMD", "evidence": ["34,639", "$34.6 billion"], "answer": "$34.6 billion"},
+  {"question": "How many employees does NVIDIA have?", "company": "NVIDIA", "evidence": ["42,000 employees"], "answer": "About 42,000"},
+  {"question": "How many employees does AMD have?", "company": "AMD", "evidence": ["31,000 employees"], "answer": "About 31,000"},
+  {"question": "How much did NVIDIA spend on research and development in fiscal 2026?", "company": "NVIDIA", "evidence": ["18,497"], "answer": "$18,497 million"},
+  {"question": "How much did AMD spend on research and development in 2025?", "company": "AMD", "evidence": ["8,091", "$8.1 billion"], "answer": "$8.1 billion"},
+  {"question": "What was NVIDIA's net income for fiscal year 2026?", "company": "NVIDIA", "evidence": ["120,067"], "answer": "$120,067 million"},
+  {"question": "Who is AMD's principal competitor in discrete graphics?", "company": "AMD", "evidence": ["principal competitor in the supply of discrete graphics"], "answer": "NVIDIA"},
+  {"question": "Which company did AMD acquire in 2025 to strengthen its AI business?", "company": "AMD", "evidence": ["ZT Systems"], "answer": "ZT Systems"},
+  {"question": "How do U.S. export restrictions to China affect AMD's MI308 products?", "company": "AMD", "evidence": ["MI308"], "answer": "A license is required; AMD took about $440 million in inventory charges"},
+  {"question": "How do U.S. export licensing requirements to China affect NVIDIA?", "company": "NVIDIA", "evidence": ["H20"], "answer": "Licenses are required to export certain products, such as the H20, to China"}
+]

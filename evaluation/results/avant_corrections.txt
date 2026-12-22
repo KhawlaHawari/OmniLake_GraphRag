@@ -1,0 +1,78 @@
+
+=== Sens (embeddings) ===
+  position  9 | Who manufactures AMD's chips?
+  position  5 | Which foundries produce NVIDIA's semiconductor wafers?
+  position  - | Which companies supply memory to NVIDIA?
+  position  1 | What was NVIDIA's total revenue for fiscal year 2026?
+  position  5 | What was AMD's net revenue in 2025?
+  position  - | How many employees does NVIDIA have?
+  position  1 | How many employees does AMD have?
+  position  4 | How much did NVIDIA spend on research and development in fiscal 2026?
+  position 10 | How much did AMD spend on research and development in 2025?
+  position  2 | What was NVIDIA's net income for fiscal year 2026?
+  position  1 | Who is AMD's principal competitor in discrete graphics?
+  position  1 | Which company did AMD acquire in 2025 to strengthen its AI business?
+  position  1 | How do U.S. export restrictions to China affect AMD's MI308 products?
+  position  9 | How do U.S. export licensing requirements to China affect NVIDIA?
+
+  Hit@5 = 0.64   MRR = 0.46   (14 questions)
+
+=== Mots-clés (BM25) ===
+  position  4 | Who manufactures AMD's chips?
+  position  2 | Which foundries produce NVIDIA's semiconductor wafers?
+  position 16 | Which companies supply memory to NVIDIA?
+  position  1 | What was NVIDIA's total revenue for fiscal year 2026?
+  position  2 | What was AMD's net revenue in 2025?
+  position  - | How many employees does NVIDIA have?
+  position  1 | How many employees does AMD have?
+  position  1 | How much did NVIDIA spend on research and development in fiscal 2026?
+  position  1 | How much did AMD spend on research and development in 2025?
+  position  3 | What was NVIDIA's net income for fiscal year 2026?
+  position  1 | Who is AMD's principal competitor in discrete graphics?
+  position  3 | Which company did AMD acquire in 2025 to strengthen its AI business?
+  position  1 | How do U.S. export restrictions to China affect AMD's MI308 products?
+  position 10 | How do U.S. export licensing requirements to China affect NVIDIA?
+
+  Hit@5 = 0.79   MRR = 0.58   (14 questions)
+
+=== Hybride (RRF) ===
+  position  - | Who manufactures AMD's chips?
+  position  2 | Which foundries produce NVIDIA's semiconductor wafers?
+  position  5 | Which companies supply memory to NVIDIA?
+  position  1 | What was NVIDIA's total revenue for fiscal year 2026?
+  position  3 | What was AMD's net revenue in 2025?
+  position  - | How many employees does NVIDIA have?
+  position  1 | How many employees does AMD have?
+  position  2 | How much did NVIDIA spend on research and development in fiscal 2026?
+  position  1 | How much did AMD spend on research and development in 2025?
+  position  2 | What was NVIDIA's net income for fiscal year 2026?
+  position  1 | Who is AMD's principal competitor in discrete graphics?
+  position  2 | Which company did AMD acquire in 2025 to strengthen its AI business?
+  position  1 | How do U.S. export restrictions to China affect AMD's MI308 products?
+  position 10 | How do U.S. export licensing requirements to China affect NVIDIA?
+
+  Hit@5 = 0.79   MRR = 0.55   (14 questions)
+
+=== Hybride + reranker ===
+  position  - | Who manufactures AMD's chips?
+  position  1 | Which foundries produce NVIDIA's semiconductor wafers?
+  position  7 | Which companies supply memory to NVIDIA?
+  position  2 | What was NVIDIA's total revenue for fiscal year 2026?
+  position  3 | What was AMD's net revenue in 2025?
+  position  - | How many employees does NVIDIA have?
+  position  1 | How many employees does AMD have?
+  position  2 | How much did NVIDIA spend on research and development in fiscal 2026?
+  position  1 | How much did AMD spend on research and development in 2025?
+  position  1 | What was NVIDIA's net income for fiscal year 2026?
+  position  1 | Who is AMD's principal competitor in discrete graphics?
+  position  1 | Which company did AMD acquire in 2025 to strengthen its AI business?
+  position  1 | How do U.S. export restrictions to China affect AMD's MI308 products?
+  position  3 | How do U.S. export licensing requirements to China affect NVIDIA?
+
+  Hit@5 = 0.79   MRR = 0.63   (14 questions)
+
+=== Résumé ===
+  Sens (embeddings)    Hit@5 = 0.64   MRR = 0.46
+  Mots-clés (BM25)     Hit@5 = 0.79   MRR = 0.58
+  Hybride (RRF)        Hit@5 = 0.79   MRR = 0.55
+  Hybride + reranker   Hit@5 = 0.79   MRR = 0.63
