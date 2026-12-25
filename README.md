@@ -74,6 +74,34 @@ Retrieval is evaluated on **14 hand-written questions**, each with a piece of ev
 
 Raw outputs: [evaluation/results/](evaluation/results/).
 
+## Knowledge graph (Neo4j)
+
+Vector search cannot answer *"Which manufacturer do NVIDIA and AMD both depend on?"*: no single chunk says it. A knowledge graph can, by connecting facts from both reports.
+
+```
+(NVIDIA) ──MANUFACTURED_BY──► (TSMC) ◄──MANUFACTURED_BY── (AMD)
+          source: NVIDIA p.8             source: AMD p.17, 36, 39
+```
+
+**How it is built:**
+1. **Select chunks** that mention a relationship and name another company (54 of 1,089), to keep extraction time reasonable on a CPU.
+2. **Extract triples** `(subject, relation, object)` with llama3.2:3b, JSON output, and a closed list of 6 relation types (`MANUFACTURED_BY`, `SUPPLIED_BY`, `COMPETES_WITH`, `ACQUIRED`, `PARTNERS_WITH`, `HAS_CUSTOMER`).
+3. **Resolve entities**, so "Taiwan Semiconductor Manufacturing Company Limited (TSMC)" and "TSMC" become one node, and "we" becomes the reporting company.
+4. **Filter**: the object must appear in the chunk, and the subject must be the reporting company (a 10-K describes its own relationships).
+5. **Verify** each relation with a sentence-level keyword check, then load it into Neo4j with `MERGE`. Each relationship keeps its source page and chunk.
+
+**Result:** 166 extracted relations → 82 verified, between 39 companies. The multi-hop query returns **TSMC**, with source pages from both reports.
+
+**Verification trade-off**, measured on 16 hand-labelled relations ([details](evaluation/results/graph_verification.md)):
+
+| Verification | True kept | False removed | Kept (of 166) |
+|---|---|---|---|
+| None | 8/8 | 0/8 | 166 |
+| LLM yes/no (llama3.2:3b) | 4/8 | 8/8 | 27 |
+| **Sentence keywords (used)** | **7/8** | 5/8 | 82 |
+
+The LLM check is precise but drops half of the true facts (including NVIDIA → TSMC), so I chose the keyword check and accept some noise. A 3B model is the main limit here; a larger model is the planned next improvement.
+
 ## Project structure
 
 ```
@@ -81,15 +109,19 @@ src/
 ├── ai_extraction/
 │   ├── pdf_parser.py     # PDF -> one record per page (company, file, page, text)
 │   ├── chunker.py        # pages -> sentence-aware chunks with a context header
-│   └── embedder.py       # chunks -> 768-dim embeddings with nomic-embed-text
+│   ├── embedder.py       # chunks -> 768-dim embeddings with nomic-embed-text
+│   ├── triplet_extractor.py  # LLM extraction of company relationships + entity resolution
+│   └── triplet_verifier.py   # verifies each relation (sentence keywords or LLM yes/no)
 ├── reasoning/
 │   ├── simple_search.py  # dense retrieval (cosine similarity, numpy)
 │   ├── hybrid_search.py  # BM25 written from scratch + Reciprocal Rank Fusion
 │   ├── reranker.py       # cross-encoder reranking (ms-marco-MiniLM-L-6-v2)
 │   └── generator.py      # full RAG: retrieve from Qdrant, then answer with citations
 └── storage/
-    └── qdrant_store.py   # load chunks into Qdrant and search them
-docker-compose.yml        # Qdrant service
+    ├── qdrant_store.py   # load chunks into Qdrant and search them
+    └── neo4j_store.py    # load relations into Neo4j, multi-hop Cypher queries
+docker-compose.yml        # Qdrant and Neo4j services
+.env.example              # Neo4j credentials template (copy to .env)
 evaluation/
 ├── test_questions.json   # 14 questions with expected evidence
 ├── retrieval_eval.py     # Hit@5 and MRR for every retrieval method
@@ -130,8 +162,13 @@ python -m src.ai_extraction.pdf_parser    # ~1 min
 python -m src.ai_extraction.chunker
 python -m src.ai_extraction.embedder      # ~10 min on CPU
 
-docker compose up -d                      # start Qdrant (dashboard: http://localhost:6333/dashboard)
+copy .env.example .env                    # then choose a Neo4j password in .env
+docker compose up -d                      # start Qdrant (http://localhost:6333/dashboard) and Neo4j (http://localhost:7474)
 python -m src.storage.qdrant_store        # load the chunks into Qdrant
+
+python -m src.ai_extraction.triplet_extractor   # ~30 min on CPU: extract company relationships
+python -m src.ai_extraction.triplet_verifier    # verify them
+python -m src.storage.neo4j_store               # build the graph and run the multi-hop query
 
 python -m src.reasoning.generator "Who manufactures AMD's chips?"
 python -m evaluation.retrieval_eval       # reproduce the results table
@@ -148,7 +185,9 @@ On a CPU-only laptop, one answer takes about 1 to 3 minutes.
 - [x] Retrieval evaluation (Hit@5, MRR) with evidence-based matching
 - [x] Answer generation with citations and refusal when the answer is missing
 - [x] Qdrant vector database (Docker), same retrieval scores as the in-memory baseline
-- [ ] Neo4j knowledge graph and graph + vector retrieval
+- [x] Neo4j knowledge graph: LLM relation extraction, entity resolution, verification, multi-hop queries
+- [ ] Graph + vector retrieval combined in the answer pipeline (GraphRAG)
+- [ ] Larger model for relation extraction (current 3B model is the main quality limit)
 - [ ] Agents: Text-to-Cypher and grounded self-critique
 - [ ] Answer faithfulness evaluation
 - [ ] Redis semantic cache, with latency measured before and after

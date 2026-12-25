@@ -9,5 +9,19 @@ services:
       - qdrant_data:/qdrant/storage  # data survives a restart
     restart: unless-stopped
 
+  neo4j:
+    image: neo4j:5.24.2-community    # same version family as the neo4j Python driver 5.24
+    container_name: omnilake-neo4j
+    ports:
+      - "7474:7474"                  # Neo4j Browser (web interface)
+      - "7687:7687"                  # Bolt protocol (used by the Python driver)
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}     # read from the .env file
+      NEO4J_server_memory_heap_max__size: 512m        # keep memory use small on a laptop
+    volumes:
+      - neo4j_data:/data             # the graph survives a restart
+    restart: unless-stopped
+
 volumes:
   qdrant_data:
+  neo4j_data:
