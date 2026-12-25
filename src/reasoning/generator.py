@@ -1,6 +1,6 @@
 """Étape 8 : le RAG complet — chercher, puis faire écrire la réponse par Llama.
 
-  1. RETRIEVAL   : la recherche par le sens trouve les 5 meilleures fiches.
+  1. RETRIEVAL   : la recherche par le sens (dans Qdrant) trouve les 5 meilleures fiches.
   2. AUGMENTED   : on met ces fiches dans le message envoyé au modèle,
                    numérotées [1], [2]... avec leur entreprise et leur page.
   3. GENERATION  : llama3.2:3b écrit la réponse en citant ses sources [1], [2]...
@@ -18,7 +18,7 @@ import sys
 
 import ollama
 
-from src.reasoning.simple_search import load_chunks, search
+from src.storage.qdrant_store import search
 
 MODEL = "llama3.2:3b"
 TOP_K = 5  # nombre de fiches données au modèle
@@ -41,9 +41,9 @@ def build_context(results: list[tuple[dict, float]]) -> str:
     return "\n\n".join(blocks)
 
 
-def answer(question: str, chunks: list[dict], vectors) -> tuple[str, list[tuple[dict, float]]]:
-    """Cherche les fiches utiles, puis demande à Llama d'écrire la réponse."""
-    results = search(question, chunks, vectors, TOP_K)
+def answer(question: str) -> tuple[str, list[tuple[dict, float]]]:
+    """Cherche les fiches utiles dans Qdrant, puis demande à Llama d'écrire la réponse."""
+    results = search(question, TOP_K)
     user_message = f"Sources:\n\n{build_context(results)}\n\nQuestion: {question}"
 
     response = ollama.chat(
@@ -59,9 +59,7 @@ def answer(question: str, chunks: list[dict], vectors) -> tuple[str, list[tuple[
 
 def main() -> None:
     question = " ".join(sys.argv[1:]) or "Who manufactures AMD's chips?"
-    chunks, vectors = load_chunks()
-
-    text, results = answer(question, chunks, vectors)
+    text, results = answer(question)
 
     print(f"Question : {question}\n")
     print(f"Réponse :\n{text}\n")

@@ -41,7 +41,7 @@ The long-term goal is GraphRAG: adding a knowledge graph to answer questions tha
  3. Embed each chunk ..................... nomic-embed-text (768 dimensions, Ollama)
         │
         ▼
- 4. Retrieve the top 5 chunks ............ cosine similarity
+ 4. Retrieve the top 5 chunks ............ Qdrant vector database (cosine similarity)
         │                                  (BM25, hybrid RRF and a reranker also implemented)
         ▼
  5. Generate a cited answer .............. llama3.2:3b (Ollama), temperature 0,
@@ -59,6 +59,7 @@ Retrieval is evaluated on **14 hand-written questions**, each with a piece of ev
 | Method | Hit@5 (v1 chunks) | Hit@5 (v2 chunks) | MRR (v1) | MRR (v2) |
 |---|---|---|---|---|
 | **Dense (embeddings)** | 0.64 | **1.00** | 0.46 | **0.82** |
+| **Dense in Qdrant** | – | **1.00** | – | **0.82** |
 | BM25 (keywords) | 0.79 | 0.57 | 0.58 | 0.40 |
 | Hybrid (RRF) | 0.79 | 0.93 | 0.55 | 0.69 |
 | Hybrid + cross-encoder reranker | 0.79 | 0.93 | 0.63 | 0.77 |
@@ -81,11 +82,14 @@ src/
 │   ├── pdf_parser.py     # PDF -> one record per page (company, file, page, text)
 │   ├── chunker.py        # pages -> sentence-aware chunks with a context header
 │   └── embedder.py       # chunks -> 768-dim embeddings with nomic-embed-text
-└── reasoning/
-    ├── simple_search.py  # dense retrieval (cosine similarity, numpy)
-    ├── hybrid_search.py  # BM25 written from scratch + Reciprocal Rank Fusion
-    ├── reranker.py       # cross-encoder reranking (ms-marco-MiniLM-L-6-v2)
-    └── generator.py      # full RAG: retrieve, then answer with citations
+├── reasoning/
+│   ├── simple_search.py  # dense retrieval (cosine similarity, numpy)
+│   ├── hybrid_search.py  # BM25 written from scratch + Reciprocal Rank Fusion
+│   ├── reranker.py       # cross-encoder reranking (ms-marco-MiniLM-L-6-v2)
+│   └── generator.py      # full RAG: retrieve from Qdrant, then answer with citations
+└── storage/
+    └── qdrant_store.py   # load chunks into Qdrant and search them
+docker-compose.yml        # Qdrant service
 evaluation/
 ├── test_questions.json   # 14 questions with expected evidence
 ├── retrieval_eval.py     # Hit@5 and MRR for every retrieval method
@@ -94,7 +98,7 @@ evaluation/
 
 ## Run it
 
-**Requirements:** Python 3.12, [Ollama](https://ollama.com/download), about 3 GB of disk space for the models.
+**Requirements:** Python 3.12, [Ollama](https://ollama.com/download), [Docker Desktop](https://www.docker.com/products/docker-desktop/), about 3 GB of disk space for the models.
 
 ```bash
 git clone https://github.com/KhawlaHawari/OmniLake_GraphRag.git
@@ -126,6 +130,9 @@ python -m src.ai_extraction.pdf_parser    # ~1 min
 python -m src.ai_extraction.chunker
 python -m src.ai_extraction.embedder      # ~10 min on CPU
 
+docker compose up -d                      # start Qdrant (dashboard: http://localhost:6333/dashboard)
+python -m src.storage.qdrant_store        # load the chunks into Qdrant
+
 python -m src.reasoning.generator "Who manufactures AMD's chips?"
 python -m evaluation.retrieval_eval       # reproduce the results table
 ```
@@ -140,7 +147,7 @@ On a CPU-only laptop, one answer takes about 1 to 3 minutes.
 - [x] BM25, hybrid fusion (RRF) and cross-encoder reranking
 - [x] Retrieval evaluation (Hit@5, MRR) with evidence-based matching
 - [x] Answer generation with citations and refusal when the answer is missing
-- [ ] Qdrant vector database
+- [x] Qdrant vector database (Docker), same retrieval scores as the in-memory baseline
 - [ ] Neo4j knowledge graph and graph + vector retrieval
 - [ ] Agents: Text-to-Cypher and grounded self-critique
 - [ ] Answer faithfulness evaluation

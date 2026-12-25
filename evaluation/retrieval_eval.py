@@ -20,6 +20,7 @@ from pathlib import Path
 from src.reasoning.hybrid_search import BM25, hybrid_search
 from src.reasoning.reranker import search_and_rerank
 from src.reasoning.simple_search import load_chunks, search
+from src.storage import qdrant_store
 
 QUESTIONS_FILE = Path("evaluation/test_questions.json")
 MAX_RANK = 20  # au-delà, on considère que la recherche a échoué
@@ -72,6 +73,7 @@ def main() -> None:
 
     methods = {
         "Sens (embeddings)": lambda q, k: search(q, chunks, vectors, k),
+        "Qdrant": lambda q, k: qdrant_store.search(q, k),
         "Mots-clés (BM25)": lambda q, k: bm25.search(q, k),
         "Hybride (RRF)": lambda q, k: hybrid_search(q, chunks, vectors, bm25, k),
         "Hybride + reranker": lambda q, k: search_and_rerank(q, chunks, vectors, bm25, k),
